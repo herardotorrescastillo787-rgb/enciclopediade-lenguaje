@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Enciclopedia de Lenguajes de Programación v5 (IA)</title>
+    
+<script src="https://cdn.tailwindcss.com"></script>
+    
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #1a1a2e;
+        }
+        /* Estilos personalizados para el fondo animado (lluvia de logos) */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .logo-drop {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            animation: dropLogos 25s linear infinite;
+        }
+        /* Definimos múltiples animaciones con diferentes duraciones y posiciones iniciales */
+        .logo-drop:nth-child(1) { left: 5%; animation-duration: 25s; animation-delay: 0s; }
+        .logo-drop:nth-child(2) { left: 15%; animation-duration: 30s; animation-delay: 2s; }
+        .logo-drop:nth-child(3) { left: 25%; animation-duration: 20s; animation-delay: 4s; }
+        .logo-drop:nth-child(4) { left: 35%; animation-duration: 35s; animation-delay: 6s; }
+        .logo-drop:nth-child(5) { left: 45%; animation-duration: 22s; animation-delay: 8s; }
+        .logo-drop:nth-child(6) { left: 55%; animation-duration: 40s; animation-delay: 10s; }
+        .logo-drop:nth-child(7) { left: 65%; animation-duration: 28s; animation-delay: 12s; }
+        .logo-drop:nth-child(8) { left: 75%; animation-duration: 32s; animation-delay: 14s; }
+        .logo-drop:nth-child(9) { left: 85%; animation-duration: 27s; animation-delay: 16s; }
+        .logo-drop:nth-child(10) { left: 95%; animation-duration: 33s; animation-delay: 18s; }
+        .logo-drop:nth-child(11) { left: 10%; animation-duration: 26s; animation-delay: 20s; }
+        .logo-drop:nth-child(12) { left: 70%; animation-duration: 31s; animation-delay: 22s; }
+
+        @keyframes dropLogos {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Estilo general de los botones */
+        .lang-button {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 4px solid #1d3557;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .lang-button:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Colores de los botones */
+        .swift-color { background-color: #B5A1E5; color: #1d3557; }
+        .ruby-color { background-color: #F8B3AF; color: #1d3557; }
+        .python-color { background-color: #B2E58C; color: #1d3557; }
+        .java-color { background-color: #F8D3A8; color: #1d3557; }
+        .javascript-color { background-color: #F8B3E5; color: #1d3557; }
+        .php-color { background-color: #B3C8F8; color: #1d3557; }
+        .html-color { background-color: #D3D3D3; color: #1d3557; }
+        .css-color { background-color: #8CE5D2; color: #1d3557; }
+        .c-color { background-color: #A8E58C; color: #1d3557; }
+        .cpp-color { background-color: #F8E8A8; color: #1d3557; }
+        .csharp-color { background-color: #92B2F8; color: #1d3557; }
+        .about-color { background-color: #F8B3E5; color: #1d3557; }
+        .quiz-color { background-color: #F1FAEE; color: #1d3557; }
+
+        /* Estilos del Modal */
+        .modal {
+            transition: opacity 0.3s ease-in-out;
+            visibility: hidden;
+            opacity: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #f1faee;
+            color: #1d3557;
+            width: 90%;
+            max-width: 800px; /* Aumentado para mejor visualización del código */
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .modal.open {
+            visibility: visible;
+            opacity: 1;
+        }
+        .csharp-button-content {
+            flex-direction: row;
+            gap: 4px;
+        }
+        
+        /* Estilos para el bloque de código generado */
+        #gemini-output pre {
+            background-color: #2D2D2D;
+            color: #F8F8F2;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-top: 1rem;
+        }
+        #gemini-output h3 {
+            color: #E63946;
+            margin-top: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #E63946;
+        }
+    </style>
+</head>
+<body class="bg-[#1a1a2e] text-[#f1faee] min-h-screen p-4 sm:p-8">
+
+    
+<div class="animated-bg">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/C_Programming_Language.svg/800px-C_Programming_Language.svg.png" alt="C Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/ISO_C%2B%2B_Logo.svg/1200px-ISO_C%2B%2B_Logo.svg.png" alt="C++ Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/C_Sharp_logo.png/600px-C_Sharp_logo.png" alt="C# Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/JavaScript-logo.png/800px-JavaScript-logo.png" alt="JavaScript Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/PHP_logo.svg/lang-php-logo.svg" alt="PHP Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/800px-Python-logo-notext.svg.png" alt="Python Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Unofficial_JavaScript_logo_2.svg/1200px-Unofficial_JavaScript_logo_2.svg.png" alt="JS Logo Alterno">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/1200px-React-icon.svg.png" alt="React Logo (ejemplo)">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Swift_logo.svg/1000px-Swift_logo.svg.png" alt="Swift Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Ruby_on_Rails_logo.svg/800px-Ruby_on_Rails_logo.svg.png" alt="Ruby Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Next.js_logo.svg/800px-Next.js_logo.svg.png" alt="Next.js Logo (ejemplo)">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/HTML5_logo_and_wordmark.svg/800px-HTML5_logo_and_wordmark.svg.png" alt="HTML5 Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/CSS3_logo_and_wordmark.svg/800px-CSS3_logo_and_wordmark.svg.png" alt="CSS3 Logo">
+        <img class="logo-drop" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Xamarin_logo.svg/800px-Xamarin_logo.svg.png" alt="Xamarin Logo (ejemplo)">
+    </div>
+
+    
+<div class="relative z-10">
+        
+<header class="mb-8 p-4 bg-transparent">
+            <!-- La cabecera principal utiliza flex-row para alinear los elementos -->
+            <div class="flex flex-col sm:flex-row justify-between items-center text-center">
+                
+                <!-- LOGO COBAEJ (IZQUIERDA) -->
+                <div class="flex items-center space-x-2 mb-4 sm:mb-0">
+                    <div class="w-12 h-12 rounded-full bg-[#E63946] flex items-center justify-center text-xl font-bold">C</div>
+                    <div class="text-left">
+                        <p class="font-extrabold text-lg text-[#E63946]">COBAEJ</p>
+                        <p class="text-sm font-light text-[#A8DADc]">Colegio de Bachilleres</p>
+                        <p class="text-xs font-light text-[#A8DADc]">del Estado de Jalisco</p>
+                    </div>
+                </div>
+
+                <!-- TÍTULO PRINCIPAL (CENTRO) - Utiliza flex-grow para centrarse -->
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-[#A8DADc] uppercase tracking-wider text-center flex-grow">
+                    Mi Enciclopedia de Lenguajes<br class="sm:hidden"> de Programación
+                </h1>
+
+                <!-- ESPACIO INVISIBLE (DERECHA) - Mantiene la simetría si no hay logos -->
+                <div class="w-[100px] h-0 hidden sm:block"></div> 
+            </div>
+        </header>
+
+        
+<main class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 max-w-6xl mx-auto">
+
+            <!-- Botones de Lenguaje (Se mantienen) -->
+            <div class="lang-button swift-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('Swift')">
+                <img src="data:image/jpeg;base64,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" alt="Swift Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">SWIFT</span>
+            </div>
+            <div class="lang-button ruby-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('Ruby')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/7/73/Ruby_logo.svg" alt="Ruby Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">RUBY</span>
+            </div>
+            <div class="lang-button python-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('Python')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg" alt="Python Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">PYTHON</span>
+            </div>
+            <div class="lang-button java-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('Java')">
+                <img src="data:image/png;base64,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"h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">JAVA</span>
+            </div>
+            <div class="lang-button javascript-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('JavaScript')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/JavaScript-logo.png" alt="JavaScript Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">JAVASCRIPT</span>
+            </div>
+            <div class="lang-button php-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('PHP')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/27/PHP-logo.svg" alt="PHP Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">PHP</span>
+            </div>
+            <div class="lang-button html-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('HTML')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/6/61/HTML5_logo_and_wordmark.svg" alt="HTML Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">HTML</span>
+            </div>
+            <div class="lang-button css-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('CSS')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d5/CSS3_logo_and_wordmark.svg" alt="CSS Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">CSS</span>
+            </div>
+            <div class="lang-button c-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('C')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/18/C_Programming_Language.svg" alt="C Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">C</span>
+            </div>
+            <div class="lang-button cpp-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('C++')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/18/ISO_C%2B%2B_Logo.svg" alt="C++ Logo" class="h-16 w-16 mb-2">
+                <span class="text-xl sm:text-2xl font-extrabold">C++</span>
+            </div>
+            <div class="lang-button csharp-color rounded-xl p-4 text-center aspect-square flex items-center justify-center csharp-button-content" onclick="openModal('CSharp')">
+                <img src="https://e7.pngegg.com/pngimages/328/221/png-clipart-c-programming-language-logo-microsoft-visual-studio-net-framework-javascript-icon-purple-logo-thumbnail.png" alt="C# Logo" class="h-16 w-16">
+                <div class="flex flex-col items-start justify-center text-left ml-2">
+                    <span class="text-xl sm:text-2xl font-extrabold leading-none">C#</span>
+                    <span class="text-xs sm:text-sm font-light leading-none">(C sharp)</span>
+                </div>
+            </div>
+            
+            
+<div class="lang-button about-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center" onclick="openModal('About')">
+                <span class="text-2xl sm:text-3xl lg:text-4xl font-extrabold">ACERCA DE</span>
+            </div>
+
+            
+<div class="lang-button quiz-color rounded-xl p-4 text-center aspect-square flex flex-col items-center justify-center col-span-2 md:col-span-4" onclick="openModal('Quiz')">
+                <span class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#E63946]">ACTIVIDAD DE REPASO</span>
+            </div>
+            
+        </main>
+    </div>
+
+    
+<div id="main-modal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content rounded-xl p-6 shadow-2xl transition duration-300">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="modal-title" class="text-3xl font-extrabold text-[#E63946]">Título</h2>
+                <button class="text-4xl text-[#1d3557] hover:text-[#E63946] font-light leading-none" onclick="closeModal(event)">&times;</button>
+            </div>
+            <div id="modal-body" class="prose max-w-none text-[#1d3557] overflow-y-auto" style="max-height: 70vh;">
+                <!-- Contenido estático y dinámico se carga aquí -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Importaciones de Firebase (Necesarias para la autenticación en el entorno)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        
+        // --- 1. SETUP DE FIREBASE Y GEMINI (OBLIGATORIO) ---
+        let auth, db;
+        // Variables globales proporcionadas por el entorno de Canvas
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        /** Inicializa Firebase y autentica al usuario. */
+        async function initializeAppAndAuth() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                console.log("Firebase y autenticación inicializada correctamente.");
+            } catch (error) {
+                console.error("Error al inicializar Firebase o autenticar:", error);
+            }
+        }
+        
+        /**
+         * Llama a la API de Gemini para generar contenido.
+         * Utiliza Google Search Grounding para obtener ejemplos de código reales.
+         */
+        async function callGeminiAPI(systemInstruction, userQuery, maxRetries = 5) {
+            const apiKey = ""; // La clave se proporciona automáticamente en el entorno
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }], // Habilitar Google Search Grounding
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                },
+            };
+
+            let lastError = null;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        throw new Error(`API call failed with status ${response.status}: ${errorBody}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        const text = candidate.content.parts[0].text;
+                        return { text };
+                    } else {
+                        throw new Error("Gemini response was empty or malformed.");
+                    }
+
+                } catch (error) {
+                    lastError = error;
+                    if (i < maxRetries - 1) {
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        console.warn(`Retry ${i + 1} after ${delay.toFixed(0)}ms...`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        console.error("Gemini API call failed after multiple retries.", lastError);
+                        throw new Error("Error al comunicarse con la IA. Inténtalo de nuevo más tarde.");
+                    }
+                }
+            }
+        }
+
+        // --- 2. DATOS DE LA APLICACIÓN ---
+        const LANGUAGES = [
+            'Swift', 'Ruby', 'Python', 'Java', 'JavaScript', 'PHP', 
+            'HTML', 'CSS', 'C', 'C++', 'CSharp'
+        ];
+
+        // Contenido de la Enciclopedia para el modal
+        const ENCYCLOPEDIA_CONTENT = {
+            'Swift': {
+                title: 'Swift: El Lenguaje de Apple para el Futuro',
+                language: 'Swift',
+                content: `<p><strong>Swift</strong> es un lenguaje de programación multiparadigma desarrollado por Apple Inc. y lanzado en 2014. Fue diseñado como un reemplazo moderno y seguro para Objective-C, centrándose en la seguridad, el rendimiento y los patrones de diseño modernos.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Seguridad:</strong> Minimiza errores comunes de programación, como los punteros nulos, gracias a su sistema de tipos y manejo de opcionales.</li><li><strong>Velocidad:</strong> Compila a código nativo y está optimizado para un alto rendimiento, comparable con C++.</li><li><strong>Moderno y expresivo:</strong> Ofrece una sintaxis concisa y legible, facilitando la escritura y el mantenimiento del código.</li><li><strong>Interoperabilidad:</strong> Se integra perfectamente con el código Objective-C existente y puede utilizar los frameworks de Apple (Cocoa y Cocoa Touch).</li><li><strong>Open Source:</strong> Desde 2015, Swift es de código abierto, lo que ha impulsado su adopción más allá del ecosistema de Apple.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>Es el lenguaje primario para el desarrollo de aplicaciones para todas las plataformas de Apple: iOS (iPhone, iPad), macOS (Mac), watchOS (Apple Watch), tvOS (Apple TV) y, más recientemente, para Linux y Windows (con limitaciones). También se utiliza para desarrollo web en el lado del servidor y herramientas de línea de comandos.</p>`
+            },
+            'Ruby': {
+                title: 'Ruby: Elegancia, Productividad y Simplicidad',
+                language: 'Ruby',
+                content: `<p><strong>Ruby</strong> es un lenguaje de programación dinámico, orientado a objetos y de código abierto creado en la mitad de la década de 1990 por Yukihiro "Matz" Matsumoto. Su filosofía principal es la simplicidad y la productividad, con una sintaxis diseñada para ser natural y agradable para los desarrolladores.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Orientado a objetos puro:</strong> En Ruby, todo es un objeto, lo que facilita la comprensión y el uso de los principios de la POO.</li><li><strong>Sintaxis elegante:</strong> Su diseño prioriza la legibilidad y la naturalidad, lo que reduce la carga cognitiva para el programador.</li><li><strong>Interpretado:</strong> No requiere compilación, lo que agiliza el ciclo de desarrollo.</li><li><strong>Meta-programación:</strong> Permite escribir código que manipula otro código, una característica potente pero que puede complicar la depuración.</li><li><strong>Gestor de paquetes robusto:</strong> "RubyGems" facilita la gestión de librerías y dependencias.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>Ruby es más conocido por su framework de desarrollo web, <strong>Ruby on Rails</strong>, que ha sido fundamental para el éxito de muchas startups y aplicaciones web populares. También se utiliza en desarrollo de scripts, automatización, procesamiento de texto y para la creación de prototipos rápidos. Aunque su pico de popularidad fue hace unos años, sigue siendo una herramienta muy valorada por su comunidad y filosofía de diseño.</p>`
+            },
+            'Python': {
+                title: 'Python: El Lenguaje Versátil para el Siglo XXI',
+                language: 'Python',
+                content: `<p><strong>Python</strong> es un lenguaje de programación interpretado, de alto nivel y propósito general, creado por Guido van Rossum y lanzado por primera vez en 1991. Se caracteriza por su énfasis en la legibilidad del código, utilizando una sangría significativa y una sintaxis clara.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Legibilidad del código:</strong> Su sintaxis clara y estructurada lo hace fácil de aprender y de mantener.</li><li><strong>Amplia biblioteca estándar:</strong> Ofrece módulos para una vasta gama de tareas, desde el procesamiento de texto hasta la programación de red.</li><li><strong>Multi-paradigma:</strong> Soporta programación orientada a objetos, imperativa y funcional.</li><li><strong>Independencia de plataforma:</strong> Compatible con Windows, macOS, Linux y otros sistemas.</li><li><strong>Gran comunidad:</strong> Una de las comunidades de desarrolladores más grandes y activas, con miles de librerías de terceros.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>Python es extremadamente versátil y se ha convertido en el lenguaje de facto para campos emergentes. Se utiliza en <strong>desarrollo web</strong> (con frameworks como Django y Flask), <strong>análisis de datos</strong> (Pandas, NumPy), <strong>inteligencia artificial y machine learning</strong> (TensorFlow, Keras, Scikit-learn), <strong>automatización de scripts</strong>, <strong>desarrollo de juegos</strong>, y como herramienta para la <strong>enseñanza de la programación</strong>. Su facilidad de uso y la potencia de sus librerías lo hacen ideal para casi cualquier proyecto.</p>`
+            },
+            'Java': {
+                title: 'Java: "Escribe una vez, ejecuta en cualquier lugar"',
+                language: 'Java',
+                content: `<p><strong>Java</strong> es un lenguaje de programación orientado a objetos, de propósito general y basado en clases, desarrollado por James Gosling en Sun Microsystems (ahora Oracle) y lanzado en 1995. Su principio fundamental es "Write Once, Run Anywhere" (WORA), que se logra gracias a la Máquina Virtual de Java (JVM).</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Orientado a objetos:</strong> Favorece un diseño modular y reusable del código.</li><li><strong>Independiente de plataforma:</strong> El código Java compilado (bytecode) puede ejecutarse en cualquier dispositivo con una JVM.</li><li><strong>Robusto y seguro:</strong> Diseñado para fiabilidad en sistemas de misión crítica, con características como la gestión automática de memoria (recolector de basura).</li><li><strong>Alto rendimiento:</strong> La JVM moderna optimiza el bytecode en tiempo de ejecución para un rendimiento cercano al código nativo.</li><li><strong>Multihilo:</strong> Permite la ejecución concurrente de varias partes de un programa.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>Java es uno de los lenguajes más utilizados en el mundo. Es la base del <strong>desarrollo de aplicaciones Android</strong>, la columna vertebral de muchísimos <strong>sistemas empresariales a gran escala</strong>, aplicaciones bancarias, servicios web, y grandes sistemas de gestión de datos. También se usa en aplicaciones de escritorio (Swing, JavaFX), Big Data (Hadoop), y computación científica. Su madurez, ecosistema y estabilidad lo hacen una elección popular para proyectos a largo plazo.</p>`
+            },
+            'JavaScript': {
+                title: 'JavaScript: El Motor Interactivo de la Web',
+                language: 'JavaScript',
+                content: `<p><strong>JavaScript</strong> (JS) es un lenguaje de programación ligero, interpretado o compilado justo a tiempo (JIT), con funciones de primera clase. Es uno de los tres pilares de la World Wide Web (HTML, CSS y JS). Fue creado por Brendan Eich en Netscape en 1995.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Lenguaje de la web:</strong> Permite interactividad en las páginas web, manipulando el contenido HTML y el estilo CSS.</li><li><strong>Multi-paradigma:</strong> Soporta estilos de programación orientados a objetos, imperativos y funcionales.</li><li><strong>Asíncrono:</strong> Maneja operaciones que no bloquean el hilo principal (como peticiones de red).</li><li><strong>Ecosistema masivo:</strong> El motor Node.js ha extendido JS al lado del servidor, y frameworks como React, Angular y Vue.js dominan el desarrollo frontend.</li><li><strong>Estandarizado:</strong> Evoluciona constantemente bajo el estándar ECMAScript.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>JavaScript es omnipresente. Es esencial para el <strong>desarrollo frontend</strong>, creando interfaces de usuario dinámicas y responsivas. Con <strong>Node.js</strong>, se utiliza para el <strong>desarrollo backend</strong>, creando APIs y servicios web. También se usa en el <strong>desarrollo de aplicaciones móviles</strong> (React Native, Ionic), <strong>aplicaciones de escritorio</strong> (Electron), y en muchas herramientas de desarrollo. Prácticamente cualquier experiencia interactiva en un navegador web está impulsada por JavaScript.</p>`
+            },
+            'PHP': {
+                title: 'PHP: El Constructor de la Web Dinámica',
+                language: 'PHP',
+                content: `<p><strong>PHP</strong> (Hypertext Preprocessor) es un lenguaje de script de código abierto de propósito general, especialmente adecuado para el desarrollo web. Fue creado por Rasmus Lerdorf en 1994 y ha sido fundamental para la creación de sitios web dinámicos desde entonces.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Scripting del lado del servidor:</strong> Se ejecuta en el servidor, generando HTML que luego es enviado al navegador del cliente.</li><li><strong>Fácil de aprender:</strong> Su sintaxis es relativamente sencilla y familiar para quienes conocen C o Java.</li><li><strong>Amplia conectividad a bases de datos:</strong> Se integra fácilmente con MySQL, PostgreSQL, Oracle y otros sistemas de bases de datos.</li><li><strong>Gran ecosistema:</strong> Cuenta con una vasta cantidad de frameworks (Laravel, Symfony, CodeIgniter) y sistemas de gestión de contenido (WordPress, Joomla, Drupal).</li><li><strong>Rendimiento:</strong> Las versiones modernas (PHP 7 y 8) han mejorado significativamente el rendimiento.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>PHP es la base de más del 70% de los sitios web en internet. Es el motor detrás de plataformas gigantes como <strong>WordPress</strong> (que impulsa más del 40% de la web), Facebook (en sus inicios), Wikipedia, y muchos otros. Se utiliza para construir <strong>aplicaciones web dinámicas</strong>, desde blogs sencillos hasta complejos sistemas de comercio electrónico y redes sociales. Su madurez y la gran cantidad de recursos disponibles lo mantienen como una opción sólida para el desarrollo web.</p>`
+            },
+            'HTML': {
+                title: 'HTML: El Andamiaje de Cada Página Web',
+                language: 'HTML',
+                content: `<p><strong>HTML</strong> (HyperText Markup Language) no es un lenguaje de programación, sino un lenguaje de marcado esencial para la creación de páginas web. Fue desarrollado por Tim Berners-Lee y es la base estructural de todo el contenido que ves en la web.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Estructura del contenido:</strong> Utiliza etiquetas para organizar y estructurar el texto, imágenes, enlaces, listas, tablas y otros elementos.</li><li><strong>Semántico:</strong> Las etiquetas HTML5 (como <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;footer&gt;</code>) proporcionan significado al contenido, mejorando la accesibilidad y el SEO.</li><li><strong>Multiplataforma:</strong> Los navegadores web interpretan HTML de forma universal.</li><li><strong>Base de la web:</strong> Es el pilar fundamental que se complementa con CSS (para el estilo) y JavaScript (para la interactividad).</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>HTML se utiliza para <strong>crear la estructura y el contenido de todas las páginas web</strong>. Sin HTML, no habría contenido legible en un navegador. Permite definir la jerarquía de la información, insertar multimedia, crear formularios y establecer los enlaces que conectan la web. Es el primer paso para cualquier persona que desee aprender desarrollo web.</p>`
+            },
+            'CSS': {
+                title: 'CSS: El Arte de Estilizar la Web',
+                language: 'CSS',
+                content: `<p><strong>CSS</strong> (Cascading Style Sheets) es un lenguaje de hojas de estilo que se utiliza para describir la presentación de un documento escrito en HTML (o XML). Permite separar el contenido de la estructura visual, ofreciendo un control preciso sobre colores, fuentes, espaciado, diseño y responsividad de una página web.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Separación de preocupaciones:</strong> Permite mantener el estilo independiente del contenido HTML, facilitando el mantenimiento y la actualización.</li><li><strong>Diseño responsivo:</strong> Con Media Queries, CSS permite que los sitios web se adapten y se vean bien en cualquier dispositivo (ordenadores, tabletas, móviles).</li><li><strong>Animaciones y transiciones:</strong> Permite añadir efectos visuales dinámicos sin necesidad de JavaScript complejo.</li><li><strong>Herramientas y preprocesadores:</strong> Cuenta con frameworks (Bootstrap, Tailwind CSS) y preprocesadores (Sass, Less) que agilizan el desarrollo.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>CSS es esencial para <strong>dar estilo y una apariencia atractiva a cualquier sitio web</strong>. Desde la tipografía y los colores hasta la disposición de elementos y las animaciones, CSS controla cómo se ve el HTML. Permite crear experiencias de usuario consistentes y visualmente agradables, adaptándose a las necesidades de diseño moderno y la diversidad de dispositivos.</p>`
+            },
+            'C': {
+                title: 'C: El Lenguaje Fundacional y de Alto Rendimiento',
+                language: 'C',
+                content: `<p><strong>C</strong> es un lenguaje de programación de propósito general, imperativo y de alto rendimiento desarrollado por Dennis Ritchie en Bell Labs entre 1969 y 1973. Es uno de los lenguajes más influyentes en la historia de la computación y ha sido la base para el desarrollo de muchos otros lenguajes (C++, C#, Java, JavaScript, Python, PHP).</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Bajo nivel y eficiencia:</strong> Ofrece un control cercano al hardware, lo que lo hace extremadamente rápido y eficiente en el uso de recursos.</li><li><strong>Portable:</strong> Aunque es de bajo nivel, es relativamente fácil compilar código C en diferentes arquitecturas de hardware.</li><li><strong>Estructurado:</strong> Promueve un estilo de programación modular mediante funciones.</li><li><strong>Punteros:</strong> Permite el acceso directo a la memoria, una característica potente pero que requiere cuidado.</li><li><strong>Pequeño y potente:</strong> El lenguaje en sí es compacto, pero su capacidad se extiende enormemente con librerías.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>C es fundamental en áreas donde el rendimiento y el control de hardware son críticos. Se utiliza para desarrollar <strong>sistemas operativos</strong> (como Linux, Windows kernel), <strong>compiladores</strong>, <strong>sistemas embebidos</strong> (microcontroladores), <strong>drivers de dispositivos</strong>, software de alto rendimiento, bases de datos y videojuegos. Es un lenguaje esencial para cualquier programador que quiera entender cómo funcionan los sistemas a un nivel profundo.</p>`
+            },
+            'C++': {
+                title: 'C++: Potencia, Rendimiento y Orientación a Objetos',
+                language: 'C++',
+                content: `<p><strong>C++</strong> es una extensión del lenguaje C, creado por Bjarne Stroustrup en Bell Labs a principios de los años 80. Combina las capacidades de bajo nivel y el rendimiento de C con características de programación orientada a objetos (POO), manejo de excepciones y programación genérica.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Compatibilidad con C:</strong> Permite reutilizar código C y librerías existentes.</li><li><strong>Programación Orientada a Objetos:</strong> Soporta clases, objetos, herencia, polimorfismo y abstracción, facilitando el diseño de software complejo.</li><li><strong>Gestión de memoria explícita:</strong> Da al programador control sobre la memoria, crucial para optimización.</li><li><strong>Alto rendimiento:</strong> Ideal para aplicaciones que requieren máxima velocidad y eficiencia.</li><li><strong>Programación genérica:</strong> A través de plantillas (templates), permite escribir código que funciona con diferentes tipos de datos.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>C++ es el lenguaje de elección para aplicaciones de alto rendimiento. Es la base de la mayoría de los <strong>motores de videojuegos</strong> (Unity, Unreal Engine), <strong>sistemas operativos</strong>, <strong>navegadores web</strong> (Chrome, Firefox), <strong>bases de datos</strong> (MySQL, MongoDB), sistemas financieros, software de ingeniería y aplicaciones con gráficos 3D. Su flexibilidad y potencia lo hacen indispensable para el desarrollo de software complejo y exigente.</p>`
+            },
+            'CSharp': {
+                title: 'C#: El Lenguaje de Microsoft para .NET y Más Allá',
+                language: 'C#',
+                content: `<p><strong>C# (C sharp)</strong> es un lenguaje de programación multiparadigma, orientado a objetos, desarrollado por Microsoft como parte de su plataforma .NET. Fue creado por Anders Hejlsberg y su equipo y se lanzó en 2000, combinando características de C++ y Java, buscando un equilibrio entre potencia, flexibilidad y facilidad de uso.</p><h3 class="text-xl font-bold mt-4">Características clave:</h3><ul><li><strong>Integración con .NET:</strong> Está diseñado para aprovechar al máximo el framework .NET, ofreciendo un ecosistema robusto para el desarrollo de diversas aplicaciones.</li><li><strong>Orientado a objetos:</strong> Soporta completamente los principios de POO, con herencia, polimorfismo y encapsulamiento.</li><li><strong>Seguro y moderno:</strong> Ofrece características de seguridad de tipos, recolección de basura automática y sintaxis moderna.</li><li><strong>Versátil:</strong> Permite desarrollar aplicaciones web (ASP.NET), de escritorio (WPF, WinForms), móviles (Xamarin, MAUI), juegos (Unity) y servicios en la nube (Azure).</li><li><strong>Comunidad activa:</strong> Microsoft y una gran comunidad de desarrolladores contribuyen a su evolución y soporte.</li></ul><h3 class="text-xl font-bold mt-4">Usos principales:</h3><p>C# es un lenguaje muy potente y popular en el entorno empresarial. Es la principal opción para el <strong>desarrollo de aplicaciones de escritorio en Windows</strong>, <strong>servicios web y APIs RESTful</strong> con ASP.NET Core. También es el lenguaje dominante en el desarrollo de <strong>videojuegos con el motor Unity</strong>. Con Xamarin (ahora .NET MAUI), se puede usar para <strong>desarrollar aplicaciones móviles multiplataforma</strong>. Su versatilidad lo hace una excelente opción para soluciones de software complejas y escalables.</p>`
+            },
+            'About': {
+                title: 'Acerca de Mi Enciclopedia de Lenguajes',
+                language: null, // No es un lenguaje de programación
+                content: `<p>Esta aplicación es un proyecto educativo creado con entusiasmo por un estudiante del <strong>COBAEJ Plantel 20, en Talpa de Allende, Jalisco</strong>, como parte de la materia de Programación.</p><h3 class="text-xl font-bold mt-4">Objetivos del proyecto:</h3><ul><li><strong>Aprendizaje práctico:</strong> Aplicar conocimientos de HTML, CSS y JavaScript para construir una aplicación interactiva.</li><li><strong>Exploración de lenguajes:</strong> Investigar y comprender los fundamentos de los lenguajes de programación más influyentes en la industria.</li><li><strong>Desarrollo de habilidades:</strong> Mejorar las capacidades de diseño UI/UX, lógica de programación y manejo de eventos.</li><li><strong>Recurso educativo:</strong> Crear una herramienta útil que sirva como referencia rápida y recurso de estudio para otros estudiantes y entusiastas de la programación.</li></ul><p class="mt-4">Cada botón te llevará a un mundo de conocimiento sobre un lenguaje de programación distinto, sus usos, sus características y su impacto en el desarrollo tecnológico.</p><p class="mt-4 font-bold">¡Esperamos que disfrutes explorando y aprendiendo con esta enciclopedia digital!</p>`
+            },
+        };
+
+        // Datos del Quiz (Se mantienen sin cambios)
+        const QUIZ_QUESTIONS = [
+            {
+                question: "¿Cuál de estos lenguajes es famoso por su framework 'Ruby on Rails' y su enfoque en la productividad?",
+                options: ["Java", "Python", "Swift", "Ruby"],
+                answer: "Ruby"
+            },
+            {
+                question: "¿Qué lenguaje fue creado por Apple y es el principal para el desarrollo de apps en iOS y macOS?",
+                options: ["Java Script", "C#", "Swift", "C++"],
+                answer: "Swift"
+            },
+            {
+                question: "¿Qué lenguaje NO es de programación, sino de marcado, y define la estructura y contenido de una página web?",
+                options: ["CSS", "HTML", "JavaScript", "PHP"],
+                answer: "HTML"
+            },
+            {
+                question: "¿Qué lenguaje de script del lado del servidor es la base de sistemas como WordPress y Facebook (en sus inicios)?",
+                options: ["Python", "Java", "PHP", "Ruby"],
+                answer: "PHP"
+            },
+            {
+                question: "¿Cuál de estos lenguajes es ampliamente utilizado en Inteligencia Artificial, Ciencia de Datos y Machine Learning?",
+                options: ["C", "C#", "Python", "Java"],
+                answer: "Python"
+            },
+            {
+                question: "¿Qué lenguaje permite que el bytecode compilado se ejecute en cualquier plataforma con una Máquina Virtual de Java (JVM)?",
+                options: ["C++", "JavaScript", "Java", "Python"],
+                answer: "Java"
+            },
+            {
+                question: "¿Cuál lenguaje es una extensión de C que introduce la programación orientada a objetos?",
+                options: ["C#", "C++", "Java Script", "Swift"],
+                answer: "C++"
+            },
+            {
+                question: "¿Qué lenguaje es el motor principal de interactividad en el navegador web?",
+                options: ["HTML", "CSS", "JavaScript", "PHP"],
+                answer: "JavaScript"
+            },
+            {
+                question: "¿Cuál lenguaje es la base para el desarrollo de videojuegos con el motor Unity?",
+                options: ["Java", "C++", "C#", "Python"],
+                answer: "C#"
+            },
+            {
+                question: "¿Qué lenguaje de hojas de estilo es utilizado para describir la presentación y el diseño de los documentos HTML?",
+                options: ["JavaScript", "HTML", "CSS", "SQL"],
+                answer: "CSS"
+            }
+        ];
+
+        let userName = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // --- 3. FUNCIONES DEL MODAL Y GEMINI ---
+        const modal = document.getElementById('main-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+
+        /**
+         * Abre el modal y carga el contenido correspondiente.
+         * FIX: Adjuntado a window para ser accesible desde onclick en el HTML.
+         */
+        window.openModal = function(type) {
+            modal.classList.add('open');
+
+            if (type === 'Quiz') {
+                window.loadQuizContent();
+            } else {
+                const content = ENCYCLOPEDIA_CONTENT[type];
+                if (content) {
+                    modalTitle.textContent = content.title;
+                    
+                    let htmlContent = content.content;
+                    
+                    if (content.language) {
+                        // Agregar el botón de la IA solo a las fichas de lenguajes
+                        htmlContent += `
+                            <button id="generate-code-btn" 
+                                class="w-full mt-6 mb-4 bg-[#457B9D] hover:bg-[#386d8b] text-white font-bold py-3 px-4 rounded-lg transition duration-200" 
+                                onclick="generateCodeExample('${content.language}')">
+                                ✨ Generar Ejemplo de Código con IA
+                            </button>
+                            <div id="gemini-output" class="mt-4"></div>
+                        `;
+                    } else {
+                        // Limpiar el espacio si no es un lenguaje
+                        htmlContent += '<div id="gemini-output" class="mt-4"></div>';
+                    }
+
+                    modalBody.innerHTML = htmlContent;
+
+                } else {
+                    modalTitle.textContent = 'Contenido No Disponible';
+                    modalBody.innerHTML = '<p>Lo sentimos, el contenido para este lenguaje aún no ha sido cargado.</p>';
+                }
+            }
+        }
+
+        /**
+         * Lógica del LLM: genera un ejemplo de código y su explicación.
+         * FIX: Adjuntado a window para ser accesible desde onclick en el HTML.
+         */
+        window.generateCodeExample = async function(language) {
+            const outputDiv = document.getElementById('gemini-output');
+            const button = document.getElementById('generate-code-btn');
+            
+            if (!outputDiv || !button) return;
+
+            button.disabled = true;
+            button.textContent = 'Cargando ejemplo... (Esto puede tomar unos segundos)';
+            outputDiv.innerHTML = '<div class="text-center py-4 text-[#E63946] font-semibold">Cargando la inteligencia de Gemini...</div>';
+
+            try {
+                const systemPrompt = `Actúa como un profesor de programación experto. Genera UN solo ejemplo de código sencillo y útil en el lenguaje de programación ${language}. El ejemplo debe ser auto-contenido y funcional. Después del bloque de código, proporciona una explicación concisa en español (máximo 4 líneas) de lo que hace el código. Usa el formato Markdown (bloque de código y texto).`;
+                const userQuery = `Proporciona un ejemplo de código simple en ${language} que realice una tarea común (e.g., saludar, calcular factorial o interactuar con un arreglo/lista).`;
+
+                const result = await callGeminiAPI(systemPrompt, userQuery);
+                
+                // Formatear la salida para que se vea bien en el modal
+                let formattedText = result.text.replace(/```(\w+)?\n/g, '<pre>').replace(/```/g, '</pre>');
+                formattedText = formattedText.replace(/###\s*(.*)/g, '<h3 class="text-xl font-bold mt-4">$1</h3>');
+
+                outputDiv.innerHTML = `
+                    <h3 class="text-2xl font-extrabold text-[#1d3557]">✨ Ejemplo de Código Generado por IA</h3>
+                    ${formattedText}
+                `;
+                
+            } catch (error) {
+                outputDiv.innerHTML = `<p class="text-center py-4 text-red-600 font-semibold">❌ Error: No se pudo generar el código. ${error.message}</p>`;
+            } finally {
+                button.disabled = false;
+                button.textContent = '✨ Generar Otro Ejemplo de Código';
+            }
+        }
+
+        /**
+         * Cierra el modal si se hace clic fuera del contenido o en el botón de cerrar.
+         * FIX: Adjuntado a window para ser accesible desde onclick en el HTML.
+         */
+        window.closeModal = function(event) {
+            // Solo cerrar si se hizo clic en el fondo del modal o en el botón 'x'
+            if (event.target === modal || (event.target.tagName === 'BUTTON' && event.target.textContent.includes('×'))) {
+                modal.classList.remove('open');
+                // Limpiar el área de output de Gemini al cerrar
+                if (document.getElementById('gemini-output')) {
+                     document.getElementById('gemini-output').innerHTML = '';
+                }
+            }
+        }
+
+        // --- 4. LÓGICA DEL QUIZ (Se mantiene) ---
+
+        /**
+         * Carga el contenido del Quiz (bienvenida o pregunta actual/resultados).
+         * FIX: Adjuntado a window para ser llamada globalmente.
+         */
+        window.loadQuizContent = function() {
+            modalTitle.textContent = 'Actividad de Repaso: Preguntas de Programación';
+
+            if (!userName) {
+                // Pantalla de bienvenida y registro de nombre
+                modalBody.innerHTML = `
+                    <p class="text-lg mb-4">¡Bienvenido a la Actividad de Repaso! Por favor, ingresa tu nombre para comenzar.</p>
+                    <div class="mb-4">
+                        <label for="user-name-input" class="block font-bold mb-2">Tu Nombre:</label>
+                        <input type="text" id="user-name-input" class="w-full p-3 border border-gray-400 rounded-lg text-[#1d3557] focus:outline-none focus:ring-2 focus:ring-[#457B9D]" placeholder="Escribe tu nombre aquí" />
+                    </div>
+                    <button id="start-quiz-btn" class="bg-[#E63946] hover:bg-[#c42d38] text-white font-bold py-2 px-4 rounded-lg transition duration-200" onclick="startQuiz()">Comenzar Quiz</button>
+                    <div id="quiz-message" class="mt-4 text-[#E63946] font-semibold"></div>
+                `;
+                document.getElementById('user-name-input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') window.startQuiz();
+                });
+            } else {
+                if (currentQuestionIndex < QUIZ_QUESTIONS.length) {
+                    window.displayQuestion();
+                } else {
+                    window.displayResults();
+                }
+            }
+        }
+
+        /**
+         * Inicia el Quiz, valida el nombre del usuario.
+         * FIX: Adjuntado a window para ser accesible desde onclick en el HTML.
+         */
+        window.startQuiz = function() {
+            const nameInput = document.getElementById('user-name-input');
+            const messageDiv = document.getElementById('quiz-message');
+            
+            if (nameInput.value.trim() === '') {
+                messageDiv.textContent = '¡Por favor, ingresa tu nombre para empezar!';
+                return;
+            }
+
+            userName = nameInput.value.trim();
+            currentQuestionIndex = 0;
+            score = 0;
+            window.displayQuestion();
+        }
+
+        /**
+         * Muestra la pregunta actual en el modal.
+         * FIX: Adjuntado a window para ser llamado globalmente.
+         */
+        window.displayQuestion = function() {
+            const questionData = QUIZ_QUESTIONS[currentQuestionIndex];
+            modalTitle.textContent = `Pregunta ${currentQuestionIndex + 1} de ${QUIZ_QUESTIONS.length}`;
+
+            let optionsHtml = questionData.options.map((option, index) => `
+                <button 
+                    class="block w-full text-left p-3 my-2 bg-[#A8DADc] hover:bg-[#8fd1d3] rounded-lg font-medium transition duration-150 text-[#1d3557] focus:outline-none focus:ring-4 focus:ring-[#E63946] quiz-option"
+                    onclick="checkAnswer('${option}')"
+                >
+                    ${String.fromCharCode(65 + index)}. ${option}
+                </button>
+            `).join('');
+
+            modalBody.innerHTML = `
+                <p class="text-xl font-bold mb-4">${questionData.question}</p>
+                <div id="options-container">
+                    ${optionsHtml}
+                </div>
+                <div id="feedback" class="mt-4 font-bold text-center"></div>
+            `;
+        }
+
+        /**
+         * Verifica la respuesta seleccionada por el usuario.
+         * FIX: Adjuntado a window para ser accesible desde onclick en el HTML.
+         */
+        window.checkAnswer = function(selectedOption) {
+            const questionData = QUIZ_QUESTIONS[currentQuestionIndex];
+            const feedbackDiv = document.getElementById('feedback');
+            const optionsContainer = document.getElementById('options-container');
+
+            document.querySelectorAll('.quiz-option').forEach(btn => btn.onclick = null);
+
+            if (selectedOption === questionData.answer) {
+                score++;
+                feedbackDiv.className = 'mt-4 font-bold text-green-600';
+                feedbackDiv.textContent = '¡Correcto! Respuesta acertada.';
+            } else {
+                feedbackDiv.className = 'mt-4 font-bold text-red-600';
+                feedbackDiv.textContent = `Incorrecto. La respuesta correcta era: ${questionData.answer}.`;
+            }
+
+            document.querySelectorAll('.quiz-option').forEach(btn => {
+                if (btn.textContent.includes(questionData.answer)) {
+                    btn.classList.remove('bg-[#A8DADc]', 'hover:bg-[#8fd1d3]');
+                    btn.classList.add('bg-green-300', 'border-4', 'border-green-600');
+                }
+            });
+
+            optionsContainer.innerHTML += `
+                <button class="w-full mt-6 bg-[#457B9D] hover:bg-[#386d8b] text-white font-bold py-3 rounded-lg transition duration-200" onclick="nextQuestion()">
+                    ${currentQuestionIndex + 1 < QUIZ_QUESTIONS.length ? 'Siguiente Pregunta' : 'Ver Resultados'}
+                </button>
+            `;
+        }
+
+        /**
+         * Avanza a la siguiente pregunta o muestra los resultados finales.
+         * FIX: Adjuntado a window para ser accesible desde onclick en el HTML.
+         */
+        window.nextQuestion = function() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < QUIZ_QUESTIONS.length) {
+                window.displayQuestion();
+            } else {
+                window.displayResults();
+            }
+        }
+
+        /**
+         * Muestra los resultados finales del Quiz.
+         * FIX: Adjuntado a window para ser llamado globalmente.
+         */
+        window.displayResults = function() {
+            const percentage = (score / QUIZ_QUESTIONS.length) * 100;
+            const message = percentage >= 75 ? '¡Felicidades! Tienes un gran conocimiento.' : '¡Buen intento! Sigue estudiando los conceptos.';
+
+            modalTitle.textContent = `Resultados de ${userName}`;
+            modalBody.innerHTML = `
+                <p class="text-2xl font-bold mb-4">Hola, ${userName}!</p>
+                <p class="text-xl mb-4">Has completado el quiz.</p>
+                <div class="text-center p-6 bg-[#f1faee] border-4 border-[#457B9D] rounded-xl">
+                    <p class="text-4xl font-extrabold text-[#E63946]">${score} / ${QUIZ_QUESTIONS.length}</p>
+                    <p class="text-xl font-semibold mt-2">Puntuación: ${percentage.toFixed(0)}%</p>
+                    <p class="mt-4 text-lg font-medium">${message}</p>
+                </div>
+                <button class="w-full mt-6 bg-[#1d3557] hover:bg-[#152a44] text-white font-bold py-3 rounded-lg transition duration-200" onclick="userName=''; currentQuestionIndex=0; score=0; loadQuizContent()">
+                    Volver a Jugar
+                </button>
+                <button class="w-full mt-4 bg-[#E63946] hover:bg-[#c42d38] text-white font-bold py-3 rounded-lg transition duration-200" onclick="closeModal({target: document.getElementById('main-modal')})">
+                    Cerrar</button>
+            `;
+        }
+
+        // --- 5. INICIALIZACIÓN ---
+        window.onload = function() {
+            initializeAppAndAuth();
+        };
+
+        // Escucha de eventos para cerrar el modal al presionar ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('open')) {
+                window.closeModal({ target: modal });
+            }
+        });
+    </script>
+</body>
+</html>
